@@ -5,11 +5,7 @@ const applicationRepository = require("../repositories/applicationRepository");
 const driveExpirationService = require("./driveExpirationService");
 
 const driveService = {
-    /**
-     * Get all drives combined with company and eligibility criteria
-     */
     async getAllDrives() {
-        // Automatically check and close any drives that have crossed deadline
         await driveExpirationService.checkAndCloseExpiredDrives().catch(() => {});
 
         const [drives, companies, criteriaList] = await Promise.all([
@@ -82,7 +78,6 @@ const driveService = {
             throw err;
         }
 
-        // Generate drive_id
         const existingDrives = await driveRepository.getAll();
         const drvNums = existingDrives
             .map(d => {
@@ -109,10 +104,8 @@ const driveService = {
 
         const createdDrive = await driveRepository.create(drivePayload);
 
-        // Store schedule
         driveExpirationService.setDriveSchedule(newDriveId, deadline, arrivalDate);
 
-        // Generate eligibility criteria
         const existingCriteria = await eligibilityRepository.getAll();
         const elgNums = existingCriteria
             .map(c => {
@@ -233,7 +226,6 @@ const driveService = {
     },
 
     async deleteDrive(driveId) {
-        // Cascade delete eligibility criteria first
         await eligibilityRepository.deleteByDriveId(driveId).catch(() => {});
         return await driveRepository.delete(driveId);
     }

@@ -9,7 +9,6 @@
 }
 
 @layer components {
-  /* Button Styles */
   .btn {
     @apply inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
   }
@@ -30,7 +29,6 @@
     @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 shadow-sm;
   }
 
-  /* Form Elements */
   .input-field {
     @apply block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-600 focus:ring-primary-600 sm:text-sm py-2 px-3 border transition-colors;
   }
@@ -39,7 +37,6 @@
     @apply block text-sm font-medium text-white-700 mb-1;
   }
 
-  /* Card Styles */
   .card {
     @apply bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden;
   }
@@ -56,7 +53,6 @@
     @apply px-4 py-3 sm:px-6 border-t border-gray-200 bg-gray-50;
   }
   
-  /* Status Badges */
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
@@ -82,7 +78,6 @@
   }
 }
 
-/* Safe Area Utils for Mobile */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -91,7 +86,6 @@
   padding-top: env(safe-area-inset-top);
 }
 
-/* Custom KLE colors */
 .bg-kle-maroon {
   background-color: #7f1d1d;
 }
@@ -100,7 +94,6 @@
   color: #c9a84c;
 }
 
-/* Animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -110,12 +103,10 @@
   animation: fadeIn 0.4s ease-out forwards;
 }
 
-/* Staggered animation delays */
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }
 .delay-300 { animation-delay: 300ms; }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -134,7 +125,6 @@
   background: #94a3b8;
 }
 
-/* Red and black dark theme, with a white and red light theme for every role. */
 :root {
   color-scheme: dark;
   --kle-red: #c51622;
@@ -199,7 +189,6 @@ body { background: var(--kle-page); color: var(--kle-ink); transition: backgroun
 :root[data-theme="light"] nav[aria-label="Main navigation"] a[aria-current="page"] { background: #fff5f5 !important; color: #a1101a !important; border-color: #bd1723 !important; }
 :root[data-theme="light"] .btn-primary, :root[data-theme="light"] .btn-danger, :root[data-theme="light"] button.bg-red-700, :root[data-theme="light"] button.bg-red-600 { color: #fff !important; }
 :root[data-theme="light"] .btn-primary, :root[data-theme="light"] .btn-danger { background-color: var(--kle-red) !important; }
-/* White text must win over the light-theme utility reset on solid red actions. */
 :root[data-theme="light"] button.btn-primary,
 :root[data-theme="light"] button.btn-danger,
 :root[data-theme="light"] a.btn-primary,
@@ -233,8 +222,6 @@ button[class~="bg-red-800"] { color: #fff !important; }
   box-shadow: 0 2px 8px rgba(149, 17, 27, .28), 0 0 0 2px #f4d7d9;
 }
 
-/* Keep status pills soft and readable in the light theme. Previously every
-   red utility (including bg-red-50/100) was promoted to a solid red surface. */
 :root[data-theme="light"] [class~="bg-red-50"],
 :root[data-theme="light"] [class~="bg-red-100"] { background-color: #fff1f2 !important; }
 :root[data-theme="light"] [class~="text-red-800"],
@@ -268,7 +255,6 @@ button[class~="bg-red-800"] { color: #fff !important; }
   color: #fff !important;
 }
 
-/* Shared visual polish for the placement pages. */
 :root[data-theme="light"] body { background: #f6f6f7; color: #171717; }
 :root[data-theme="light"] input::placeholder,
 :root[data-theme="light"] textarea::placeholder { color: #686868; opacity: 1; }
@@ -286,7 +272,6 @@ button[class~="bg-red-800"] { color: #fff !important; }
   main { overscroll-behavior-y: contain; }
 }
 
-/* Keep secondary actions neutral while making the primary action unmistakably red. */
 .btn-primary, .btn-danger { background-color: var(--kle-red) !important; color: #fff !important; }
 .btn-primary:hover, .btn-danger:hover { background-color: var(--kle-red-dark); }
 .btn-primary, .btn-danger, .red-action { color: #fff !important; }

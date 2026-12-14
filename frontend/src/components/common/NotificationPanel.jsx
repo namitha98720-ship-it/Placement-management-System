@@ -47,16 +47,13 @@ const NotificationPanel = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* Overlay */}
       <div 
         className="fixed inset-0 bg-black/30 z-40 transition-opacity"
         onClick={onClose}
       />
 
-      {/* Slide-out Panel */}
       <div className="fixed inset-y-0 right-0 z-50 w-80 sm:w-96 bg-white shadow-xl transform transition-transform duration-300 ease-in-out flex flex-col translate-x-0">
         
-        {/* Header */}
         <div className="px-4 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-crimson-600" />
@@ -72,7 +69,6 @@ const NotificationPanel = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Filter Tabs */}
         <div className="flex overflow-x-auto px-4 py-2 border-b border-gray-200 gap-2 shrink-0 no-scrollbar">
           {['All', 'Unread', 'Info', 'Success', 'Warning'].map(tab => (
             <button
@@ -89,7 +85,6 @@ const NotificationPanel = ({ isOpen, onClose }) => {
           ))}
         </div>
 
-        {/* Notification List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredNotifications.length === 0 ? (
             <div className="text-center py-10 flex flex-col items-center justify-center">

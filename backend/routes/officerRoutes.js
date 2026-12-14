@@ -6,7 +6,6 @@ const authenticateToken = require("../middleware/authenticateToken");
 const authorizeRole = require("../middleware/authorizeRole");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Protect all officer routes
 router.use(authenticateToken, authorizeRole("placement_officer"));
 
 router.get("/dashboard", asyncHandler(officerController.getDashboard));

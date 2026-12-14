@@ -7,7 +7,6 @@ const validateRequest = require("../middleware/validateRequest");
 const { validateLogin } = require("../validators/authValidator");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Rate limit for authentication: max 15 requests per 5 minutes per IP
 const loginLimiter = rateLimit({
     windowMs: 5 * 60 * 1000,
     max: 15,

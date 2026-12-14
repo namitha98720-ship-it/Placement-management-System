@@ -26,11 +26,6 @@ function saveSchedules(schedules) {
 
 let schedulesCache = loadSchedules();
 
-/**
- * Check if a deadline has been reached or crossed in Indian Standard Time (IST / Asia/Kolkata)
- * @param {string|Date|null} deadlineValue 
- * @returns {boolean}
- */
 function isDeadlineReached(deadlineValue) {
     if (!deadlineValue) return false;
 
@@ -39,9 +34,7 @@ function isDeadlineReached(deadlineValue) {
 
     const now = Date.now();
 
-    // Check if format is YYYY-MM-DD (date only)
     if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        // Expiration is at the end of that day in IST (UTC+05:30)
         const endOfDayIst = new Date(`${str}T23:59:59.999+05:30`);
         if (!isNaN(endOfDayIst.getTime())) {
             return now > endOfDayIst.getTime();
@@ -74,9 +67,6 @@ const driveExpirationService = {
         return schedulesCache[driveId] || {};
     },
 
-    /**
-     * Scan active placement drives and update expired ones to 'Closed' in Supabase
-     */
     async checkAndCloseExpiredDrives() {
         try {
             const drives = await driveRepository.getAll();
@@ -103,19 +93,13 @@ const driveExpirationService = {
         }
     },
 
-    /**
-     * Start background recurring expiration job
-     * @param {number} intervalMs Defaults to 60,000ms (1 minute)
-     */
     startScheduledJob(intervalMs = 60000) {
         if (expirationInterval) {
             clearInterval(expirationInterval);
         }
 
-        // Run immediately on start
         this.checkAndCloseExpiredDrives().catch(() => {});
 
-        // Repeat periodically
         expirationInterval = setInterval(() => {
             this.checkAndCloseExpiredDrives().catch(() => {});
         }, intervalMs);

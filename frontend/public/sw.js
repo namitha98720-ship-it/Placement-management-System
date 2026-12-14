@@ -7,7 +7,6 @@ const STATIC_ASSETS = [
   '/icons/icon-512.png'
 ];
 
-// Install — cache app shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -17,7 +16,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate — clean old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -31,14 +29,11 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch — cache-first for static, network-first for navigation
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Skip non-GET requests
   if (request.method !== 'GET') return;
 
-  // For navigation requests (HTML pages), use network-first
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -58,7 +53,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For static assets, use cache-first
   if (
     request.url.includes('/assets/') ||
     request.url.includes('/icons/') ||
@@ -83,7 +77,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For everything else, network-first
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );

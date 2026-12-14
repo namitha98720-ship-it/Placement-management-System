@@ -5,7 +5,6 @@ const authenticateToken = require("../middleware/authenticateToken");
 const authorizeRole = require("../middleware/authorizeRole");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Protect coordinator routes (allow both coordinator and officer to view placement records)
 router.use(authenticateToken);
 
 router.get("/dashboard", authorizeRole("placement_coordinator"), asyncHandler(coordinatorController.getDashboard));

@@ -79,7 +79,6 @@ export default function StudentDashboard() {
                   {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
 
-                {/* Drives revealed on click */}
                 {isExpanded && (
                   <div
                     className="mt-3 space-y-3 border-t border-gray-100 pt-3"

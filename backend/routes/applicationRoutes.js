@@ -7,7 +7,6 @@ const validateRequest = require("../middleware/validateRequest");
 const { validateApply, validateStatusUpdate } = require("../validators/applicationValidator");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Student endpoints
 router.post(
     "/",
     authenticateToken,
@@ -23,7 +22,6 @@ router.get(
     asyncHandler(applicationController.getMyApplications)
 );
 
-// Placement Officer & Coordinator review endpoints
 router.get(
     "/",
     authenticateToken,

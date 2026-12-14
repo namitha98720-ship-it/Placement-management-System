@@ -25,7 +25,6 @@ const statusColors = {
   'None': 'bg-gray-100 text-gray-800',
 };
 
-// Type/variant semantic colors (for <Badge type="success"> or <Badge variant="success"> patterns)
 const typeColors = {
   'success': 'bg-green-100 text-green-800',
   'danger': 'bg-red-100 text-red-800',
@@ -37,10 +36,8 @@ const typeColors = {
 };
 
 const Badge = ({ status, type, variant, size = 'md', children }) => {
-  // Determine display text: prefer children, then status
   const displayText = children || status || '';
 
-  // Determine color: check type/variant first, then status, then try matching children text
   let colorClass;
   const semantic = type || variant;
   if (semantic && typeColors[semantic]) {

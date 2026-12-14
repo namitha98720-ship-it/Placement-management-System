@@ -1,4 +1,3 @@
-// CSV files under public/data are the sole source of placement records.
 const parseCsv = text => {
   const rows = [];
   let row = [], cell = '', quoted = false;

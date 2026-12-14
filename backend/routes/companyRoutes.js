@@ -7,13 +7,10 @@ const validateRequest = require("../middleware/validateRequest");
 const { validateCompany } = require("../validators/companyValidator");
 const asyncHandler = require("../utils/asyncHandler");
 
-// GET /companies - List all companies (accessible for drives, student preview, and existing tests)
 router.get("/", asyncHandler(companyController.getAll));
 
-// GET /companies/:id
 router.get("/:id", asyncHandler(companyController.getById));
 
-// Placement Officer management endpoints
 router.post(
     "/",
     authenticateToken,

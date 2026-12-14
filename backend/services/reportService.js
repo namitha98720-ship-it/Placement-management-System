@@ -6,9 +6,6 @@ const placementHistoryRepository = require("../repositories/placementHistoryRepo
 const { APPLICATION_STATUS } = require("../utils/statusConstants");
 
 const reportService = {
-    /**
-     * Placement Officer Dashboard Statistics
-     */
     async getOfficerDashboardStats() {
         const [students, companies, drives, applications] = await Promise.all([
             studentRepository.getAll(),
@@ -28,9 +25,6 @@ const reportService = {
         };
     },
 
-    /**
-     * Placement Coordinator Dashboard Statistics
-     */
     async getCoordinatorDashboardStats() {
         const [students, companies, drives, applications, history] = await Promise.all([
             studentRepository.getAll(),
@@ -42,7 +36,6 @@ const reportService = {
 
         const totalStudents = students.length;
 
-        // DISTINCT placed students calculation
         const placedUsnSet = new Set([
             ...students.filter(s => s.status === "Placed").map(s => s.usn),
             ...history.map(h => h.usn),
@@ -54,7 +47,6 @@ const reportService = {
             ? Number(((placedCount / totalStudents) * 100).toFixed(1))
             : 0;
 
-        // Package statistics
         const driveMap = new Map(drives.map(d => [d.drive_id, d]));
         const selectedPackages = applications
             .filter(a => a.status === APPLICATION_STATUS.SELECTED)
@@ -82,9 +74,6 @@ const reportService = {
         };
     },
 
-    /**
-     * Placement Coordinator Analytical Reports
-     */
     async getCoordinatorReports() {
         const [students, applications, history, companies] = await Promise.all([
             studentRepository.getAll(),
@@ -93,14 +82,12 @@ const reportService = {
             companyRepository.getAll()
         ]);
 
-        // Placed student set
         const placedUsnSet = new Set([
             ...students.filter(s => s.status === "Placed").map(s => s.usn),
             ...history.map(h => h.usn),
             ...applications.filter(a => a.status === APPLICATION_STATUS.SELECTED).map(a => a.usn)
         ]);
 
-        // 1. Branch-wise breakdown
         const branchGroups = {};
         for (const s of students) {
             const b = s.branch || "Other";
@@ -119,7 +106,6 @@ const reportService = {
             placement_percentage: bg.total > 0 ? Number(((bg.placed / bg.total) * 100).toFixed(1)) : 0
         }));
 
-        // 2. Academic year statistics from placement_history with salary range breakdown
         const yearGroups = {};
         for (const h of history) {
             const yr = h.academic_year || "Unknown";
@@ -172,7 +158,6 @@ const reportService = {
             }))
             .sort((a, b) => b.academic_year.localeCompare(a.academic_year));
 
-        // 3. Company-wise placement distribution
         const companyMap = new Map(companies.map(c => [c.company_id, c]));
         const companyPlacements = {};
         for (const h of history) {
@@ -187,9 +172,6 @@ const reportService = {
         };
     },
 
-    /**
-     * Comprehensive Placed Students List for Coordinator
-     */
     async getCoordinatorPlacements() {
         const [history, students, companies, drives, applications] = await Promise.all([
             placementHistoryRepository.getAll(),
@@ -203,7 +185,6 @@ const reportService = {
         const companyMap = new Map(companies.map(c => [c.company_id, c]));
         const driveMap = new Map(drives.map(d => [d.drive_id, d]));
 
-        // Collect placements from both history and selected applications without duplication
         const placementList = [];
         const seen = new Set();
 
@@ -213,7 +194,6 @@ const reportService = {
             const student = studentMap.get(h.usn);
             const company = companyMap.get(h.company_id);
 
-            // Use verified package_lpa from placement_history. Do NOT assume placement_drives.sal_lpa represents a historical offer.
             const pkgLpa = (h.package_lpa !== null && h.package_lpa !== undefined && !isNaN(Number(h.package_lpa)))
                 ? Number(Number(h.package_lpa).toFixed(2))
                 : null;
@@ -234,7 +214,6 @@ const reportService = {
             });
         }
 
-        // Add any selected application not yet in history
         for (const app of applications) {
             const drive = driveMap.get(app.drive_id);
             if (!drive) continue;
@@ -269,9 +248,6 @@ const reportService = {
         return placementList;
     },
 
-    /**
-     * Update verified package_lpa for a historical placement record
-     */
     async updatePlacementPackage(placId, packageLpa) {
         const validPackage = (packageLpa !== null && packageLpa !== undefined && packageLpa !== "" && !isNaN(Number(packageLpa)))
             ? Number(Number(packageLpa).toFixed(2))

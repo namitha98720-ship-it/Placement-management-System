@@ -4,7 +4,6 @@ const { successResponse } = require("../utils/apiResponse");
 const companyController = {
     async getAll(req, res) {
         const companies = await companyService.getAllCompanies();
-        // Return array directly for backward compatibility with existing tests, or successResponse
         if (req.query.format === "wrapped") {
             return successResponse(res, "Companies retrieved", companies, 200);
         }

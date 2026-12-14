@@ -5,7 +5,6 @@ const eligibilityController = {
     async getEligibleDrives(req, res) {
         const usn = req.params.usn?.trim();
 
-        // If user is authenticated as student, enforce they only view their own USN
         if (req.user && req.user.role === "student" && req.user.usn && req.user.usn.toLowerCase() !== usn.toLowerCase()) {
             return errorResponse(
                 res,
@@ -16,7 +15,6 @@ const eligibilityController = {
         }
 
         const result = await eligibilityService.getEligibleDrivesForStudent(usn);
-        // Return identical response shape to the existing tested endpoint
         return res.status(200).json(result);
     }
 };

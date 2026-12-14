@@ -10,7 +10,7 @@ const BottomNav = () => {
   if (!currentUser || !currentUser.role || !NAV_ITEMS[currentUser.role]) return null;
   
   const allItems = NAV_ITEMS[currentUser.role];
-  const displayItems = allItems.slice(0, 5); // Show at most 5 items on bottom nav
+  const displayItems = allItems.slice(0, 5);
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">

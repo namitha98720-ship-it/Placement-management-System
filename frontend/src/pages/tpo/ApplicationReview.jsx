@@ -24,14 +24,12 @@ export default function ApplicationReview() {
     setPage(0);
   }, [query, statusFilter, companyFilter, driveFilter, branchFilter]);
 
-  // Merge live applications with student, job, and company metadata
   const rows = useMemo(() => {
     return applications.map(app => {
       const student = students.find(s => s.id === app.studentId || s.usn === app.usn) || {};
       const job = jobs.find(j => j.id === app.jobId || j.id === app.driveId) || {};
       const company = companies.find(c => c.id === (job.companyId || app.companyId)) || {};
 
-      // Prefer joined backend fields if present, else fall back to mapped records
       const fullStudent = {
         name: app.studentName || student.name || app.usn,
         usn: app.usn || student.usn,
@@ -88,7 +86,6 @@ export default function ApplicationReview() {
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const visibleRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  // Distinct company and drive lists for dropdown filters
   const distinctCompanies = useMemo(() => {
     return [...new Set(companies.map(c => c.name).filter(Boolean))].sort();
   }, [companies]);
@@ -103,7 +100,6 @@ export default function ApplicationReview() {
       await updateApplication(appId, { status: newStatus });
       setFeedbackMessage(`Application ${appId} successfully marked as ${newStatus}.`);
 
-      // If modal is open for this application, update its state
       if (activeModalApp && (activeModalApp.id === appId || activeModalApp.app_id === appId)) {
         setActiveModalApp(prev => ({ ...prev, status: newStatus }));
       }
@@ -127,7 +123,6 @@ export default function ApplicationReview() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header */}
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Placement Applications</h1>
@@ -137,14 +132,12 @@ export default function ApplicationReview() {
         </div>
       </header>
 
-      {/* Feedback Banner */}
       {feedbackMessage && (
         <div role="status" className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm font-medium text-primary-900 shadow-sm">
           {feedbackMessage}
         </div>
       )}
 
-      {/* KPI Stats Bar */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <button
           type="button"
@@ -186,10 +179,8 @@ export default function ApplicationReview() {
         })}
       </div>
 
-      {/* Filter and Search Bar */}
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="grid gap-3 border-b border-gray-100 p-4 sm:grid-cols-2 lg:grid-cols-5">
-          {/* Text Search */}
           <div className="relative sm:col-span-2 lg:col-span-2">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             <input
@@ -200,7 +191,6 @@ export default function ApplicationReview() {
             />
           </div>
 
-          {/* Status Filter */}
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
@@ -211,7 +201,6 @@ export default function ApplicationReview() {
             {statuses.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
 
-          {/* Company Filter */}
           <select
             value={companyFilter}
             onChange={e => setCompanyFilter(e.target.value)}
@@ -222,7 +211,6 @@ export default function ApplicationReview() {
             {distinctCompanies.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
-          {/* Branch Filter */}
           <select
             value={branchFilter}
             onChange={e => setBranchFilter(e.target.value)}
@@ -234,7 +222,6 @@ export default function ApplicationReview() {
           </select>
         </div>
 
-        {/* Applications Data Table */}
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-100 text-left text-sm">
             <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -250,7 +237,6 @@ export default function ApplicationReview() {
             <tbody className="divide-y divide-gray-100">
               {visibleRows.map(row => (
                 <tr key={row.id} className="hover:bg-gray-50/70 transition-colors">
-                  {/* Student Column */}
                   <td className="px-4 py-3">
                     <div className="flex items-start gap-2.5">
                       <span className="mt-0.5 rounded-full bg-primary-100 p-1.5 text-primary-800">
@@ -266,7 +252,6 @@ export default function ApplicationReview() {
                     </div>
                   </td>
 
-                  {/* Placement Drive Column */}
                   <td className="px-4 py-3">
                     <div className="flex items-start gap-2">
                       <span className="mt-0.5 rounded-md bg-gray-100 p-1.5 text-gray-700">
@@ -282,13 +267,11 @@ export default function ApplicationReview() {
                     </div>
                   </td>
 
-                  {/* Applied Date Column */}
                   <td className="px-4 py-3 text-xs text-gray-600">
                     <p className="font-medium">{row.appliedDate ? formatDate(row.appliedDate) : '—'}</p>
                     <p className="text-gray-400 font-mono text-[11px]">{row.app_id || row.id}</p>
                   </td>
 
-                  {/* Resume Column */}
                   <td className="px-4 py-3">
                     {row.applicationResume || row.resume || row.student?.resume ? (
                       <a
@@ -308,7 +291,6 @@ export default function ApplicationReview() {
                     )}
                   </td>
 
-                  {/* Status Column */}
                   <td className="px-4 py-3">
                     <select
                       value={row.status}
@@ -329,7 +311,6 @@ export default function ApplicationReview() {
                     </select>
                   </td>
 
-                  {/* Actions Column */}
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
@@ -352,7 +333,6 @@ export default function ApplicationReview() {
           )}
         </div>
 
-        {/* Pagination Bar */}
         {rows.length > 0 && (
           <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm text-gray-600">
             <span>
@@ -380,7 +360,6 @@ export default function ApplicationReview() {
         )}
       </section>
 
-      {/* Comprehensive Application Details Modal */}
       {activeModalApp && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4"
@@ -390,7 +369,6 @@ export default function ApplicationReview() {
             className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
-            {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-gray-100 pb-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Application Details</h2>
@@ -406,7 +384,6 @@ export default function ApplicationReview() {
             </div>
 
             <div className="mt-5 space-y-6">
-              {/* Section 1: Application Summary */}
               <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500">Application Info</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -429,7 +406,6 @@ export default function ApplicationReview() {
                 </div>
               </div>
 
-              {/* Section 2: Student Details (Including DOB, SSLC, PUC, Resume) */}
               <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-800">
                   <User size={15} /> Student Academic & Personal Details
@@ -485,7 +461,6 @@ export default function ApplicationReview() {
                   </div>
                 </div>
 
-                {/* Application Specific Resume Link */}
                 <div className="mt-4 border-t border-gray-100 pt-3">
                   <span className="text-xs font-semibold text-gray-700">Submitted Resume for this Drive Application</span>
                   {activeModalApp.applicationResume || activeModalApp.resume ? (
@@ -509,7 +484,6 @@ export default function ApplicationReview() {
                   )}
                 </div>
 
-                {/* Profile Resume (if distinct) */}
                 {activeModalApp.student.resume && activeModalApp.student.resume !== (activeModalApp.applicationResume || activeModalApp.resume) && (
                   <div className="mt-3 border-t border-gray-100 pt-2">
                     <span className="text-xs text-gray-500">Student Profile Default Resume</span>
@@ -527,7 +501,6 @@ export default function ApplicationReview() {
                 )}
               </div>
 
-              {/* Section 3: Placement Drive Details */}
               <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-800">
                   <Building2 size={15} /> Placement Drive Details
@@ -561,7 +534,6 @@ export default function ApplicationReview() {
               </div>
             </div>
 
-            {/* Modal Actions */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
               <span className="text-xs text-gray-500">
                 Updating will automatically synchronize student placement status and placement history.

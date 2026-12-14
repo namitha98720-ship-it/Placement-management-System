@@ -4,7 +4,6 @@ import { tokenService } from '../services/tokenService';
 
 export const AuthContext = createContext();
 
-// Map backend canonical roles to frontend router roles
 function normalizeUser(rawUser) {
   if (!rawUser) return null;
   let role = rawUser.role;
@@ -64,7 +63,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password, role) => {
-    // Call real backend authentication API
     const authData = await authApi.login(email, password, role);
     const normalized = normalizeUser(authData.user);
     tokenService.setToken(authData.token);
@@ -77,7 +75,6 @@ export const AuthProvider = ({ children }) => {
     try {
       await authApi.logout();
     } catch {
-      // Ignore network errors on logout
     } finally {
       tokenService.clear();
       setCurrentUser(null);

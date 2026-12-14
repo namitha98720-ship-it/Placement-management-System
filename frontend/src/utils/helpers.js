@@ -56,7 +56,6 @@ export const checkEligibility = (student, job) => {
     return false;
   }
 
-  // Check 10th (SSLC) and 12th (PUC) percentage requirement if specified
   const minSslc = criteria.min_sslc ?? criteria.minSslc ?? 0;
   const minPuc = criteria.min_puc ?? criteria.minPuc ?? 0;
   const sslc = Number(student.sslcPercentage ?? student.sslc_percentage ?? 0);

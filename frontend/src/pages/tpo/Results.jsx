@@ -12,18 +12,15 @@ const Results = () => {
   const [filterBranch, setFilterBranch] = useState('');
   const [filterYear, setFilterYear] = useState('');
 
-  // Modal state for updating verified historical package
   const [verifyModalRecord, setVerifyModalRecord] = useState(null);
   const [newPackageInput, setNewPackageInput] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [modalFeedback, setModalFeedback] = useState(null);
 
-  // Primary source: actual placement data from Supabase placement_history joined with students, company, drives
   const records = useMemo(() => {
     const list = [];
     const seen = new Set();
 
-    // 1. Existing placement history from Supabase
     (placementHistory || []).forEach(p => {
       const usn = p.usn || p.studentId || '';
       const company = p.companyName || p.company_name || 'Company';
@@ -55,7 +52,6 @@ const Results = () => {
       });
     });
 
-    // 2. Also incorporate any selected applications not yet in history
     (applications || [])
       .filter(a => a.status === 'Selected')
       .forEach(a => {
@@ -166,7 +162,6 @@ const Results = () => {
     }
   };
 
-  // Columns: Student USN, Student full name, Company name, Placement role, Package (LPA), Academic year, Action
   const columns = [
     {
       header: 'Student USN',
@@ -274,7 +269,6 @@ const Results = () => {
         </button>
       </div>
 
-      {/* Top summary metric cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-100 flex items-center">
           <div className="p-3 rounded-full bg-green-100 text-green-600 mr-4"><Award size={24}/></div>
@@ -363,7 +357,6 @@ const Results = () => {
         />
       </div>
 
-      {/* Verify / Update Historical Package Modal */}
       {verifyModalRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-gray-200">

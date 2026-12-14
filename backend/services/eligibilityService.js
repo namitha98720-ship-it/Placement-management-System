@@ -4,20 +4,12 @@ const companyRepository = require("../repositories/companyRepository");
 const eligibilityRepository = require("../repositories/eligibilityRepository");
 const driveExpirationService = require("./driveExpirationService");
 
-/**
- * Check whether a student satisfies 10th (SSLC) and 12th (PUC) percentage criteria
- * Checks both direct columns (min_sslc, min_puc) and criteria.other text patterns
- * @param {Object} student { sslc_percentage, puc_percentage }
- * @param {Object|string} criteria { min_sslc, min_puc, other }
- * @returns {boolean}
- */
 function checkPercentageEligibility(student, criteria) {
     if (!criteria) return true;
 
     const studentSslc = Number(student.sslc_percentage ?? student.sslcPercentage ?? 0);
     const studentPuc = Number(student.puc_percentage ?? student.pucPercentage ?? 0);
 
-    // 1. Check direct columns min_sslc and min_puc from eligibility_criteria table
     if (typeof criteria === "object") {
         if (criteria.min_sslc !== undefined && criteria.min_sslc !== null && criteria.min_sslc !== "") {
             const requiredSslc = Number(criteria.min_sslc);
@@ -34,7 +26,6 @@ function checkPercentageEligibility(student, criteria) {
         }
     }
 
-    // 2. Check fallback other text if present
     const otherText = typeof criteria === "string" ? criteria : criteria.other;
     if (otherText && typeof otherText === "string") {
         const jointMatch = otherText.match(/10th\/12th\s*>=\s*(\d+(?:\.\d+)?)\s*%/i);
@@ -68,9 +59,6 @@ function checkPercentageEligibility(student, criteria) {
 const eligibilityService = {
     checkPercentageEligibility,
 
-    /**
-     * Calculate eligible placement drives for a given USN
-     */
     async getEligibleDrivesForStudent(usn) {
         const student = await studentRepository.findByUsn(usn);
 
@@ -89,10 +77,8 @@ const eligibilityService = {
 
         const eligibleDrives = criteriaList
             .filter((criteria) => {
-                // Semester check
                 const semesterMatch = Number(student.sem) === Number(criteria.sem);
 
-                // Branch check
                 const allowedBranches = String(criteria.allowed_branch || "")
                     .split(",")
                     .map((b) => b.trim().toLowerCase());
@@ -101,14 +87,11 @@ const eligibilityService = {
                     String(student.branch || "").trim().toLowerCase()
                 );
 
-                // CGPA check
                 const cgpaMatch = Number(student.cgpa) >= Number(criteria.min_cgpa);
 
-                // Active backlog check
                 const backlogMatch =
                     Number(student.active_backlog) <= Number(criteria.max_backlog);
 
-                // 10th (SSLC) and 12th (PUC) percentage check from database (min_sslc, min_puc, and text)
                 const percentageMatch = checkPercentageEligibility(student, criteria);
 
                 return semesterMatch && branchMatch && cgpaMatch && backlogMatch && percentageMatch;
@@ -117,7 +100,6 @@ const eligibilityService = {
                 const drive = drives.find((d) => d.drive_id === criteria.drive_id);
                 if (!drive) return null;
 
-                // Hide closed or expired drives from students' active eligible opportunities
                 const isClosed = drive.status === "Closed" || driveExpirationService.isDeadlineReached(drive.application_deadline || drive.deadline);
                 if (isClosed) return null;
 
@@ -164,9 +146,6 @@ const eligibilityService = {
         };
     },
 
-    /**
-     * Check if a specific student is eligible for a specific drive
-     */
     async isStudentEligibleForDrive(student, driveId) {
         const [criteria, drive] = await Promise.all([
             eligibilityRepository.findByDriveId(driveId),
@@ -174,7 +153,6 @@ const eligibilityService = {
         ]);
         if (!criteria || !drive) return false;
 
-        // Disqualify if drive is closed or registration deadline has expired
         const isClosed = drive.status === "Closed" || driveExpirationService.isDeadlineReached(drive.application_deadline || drive.deadline);
         if (isClosed) return false;
 

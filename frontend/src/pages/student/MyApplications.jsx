@@ -37,7 +37,6 @@ const MyApplications = () => {
         <p className="text-gray-500 mt-1">Track the status of your job applications.</p>
       </div>
 
-      {/* Stats Bar */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100 text-center">
         <div className="px-4 py-2">
           <p className="text-sm text-gray-500 font-medium">Total</p>
@@ -57,7 +56,6 @@ const MyApplications = () => {
         </div>
       </div>
 
-      {/* Filter */}
       <div className="flex justify-end">
         <div className="relative inline-block text-left">
           <select 
@@ -73,7 +71,6 @@ const MyApplications = () => {
         </div>
       </div>
 
-      {/* DataTable */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         {myApplications.length === 0 ? (
           <div className="p-12">

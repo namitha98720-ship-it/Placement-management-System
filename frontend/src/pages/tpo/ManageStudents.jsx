@@ -181,7 +181,6 @@ const ManageStudents = () => {
         />
       </div>
 
-      {/* View Student Modal */}
       <Modal isOpen={isViewModalOpen} onClose={() => setIsViewModalOpen(false)} title="Student Profile" size="lg">
         {selectedStudent && (
           <div className="space-y-6">
@@ -279,7 +278,6 @@ const ManageStudents = () => {
         )}
       </Modal>
 
-      {/* Edit Student Modal */}
       <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Edit Student Data">
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">

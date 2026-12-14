@@ -7,13 +7,10 @@ const validateRequest = require("../middleware/validateRequest");
 const { validateDrive } = require("../validators/driveValidator");
 const asyncHandler = require("../utils/asyncHandler");
 
-// GET /drives - List all placement drives
 router.get("/", asyncHandler(driveController.getAll));
 
-// GET /drives/:id
 router.get("/:id", asyncHandler(driveController.getById));
 
-// Placement Officer management endpoints
 router.post(
     "/",
     authenticateToken,

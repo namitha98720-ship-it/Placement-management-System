@@ -29,7 +29,6 @@ async function request(endpoint, options = {}) {
   try {
     const response = await fetch(url, config);
 
-    // If unauthorized, clear tokens
     if (response.status === 401 && !endpoint.includes('/auth/login')) {
       tokenService.clear();
       if (window.location.pathname !== '/login') {

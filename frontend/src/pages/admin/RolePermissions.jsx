@@ -5,11 +5,9 @@ const RolePermissions = () => {
   const modules = ['Students', 'Companies', 'Drives', 'Jobs', 'Applications', 'Users', 'Settings'];
   const roles = ['student', 'tpo', 'recruiter', 'admin'];
 
-  // Mock initial state
   const initialState = modules.reduce((acc, mod) => {
     roles.forEach(role => {
       if (!acc[mod]) acc[mod] = {};
-      // default permissions (mock)
       acc[mod][role] = {
         view: role === 'admin' || role === 'tpo' || (role === 'student' && ['Jobs', 'Applications', 'Companies', 'Drives'].includes(mod)) || (role === 'recruiter' && ['Students', 'Jobs', 'Applications'].includes(mod)),
         create: role === 'admin' || role === 'tpo' || (role === 'recruiter' && ['Jobs'].includes(mod)),

@@ -6,9 +6,6 @@ const companyRepository = require("../repositories/companyRepository");
 const eligibilityService = require("./eligibilityService");
 
 const studentService = {
-    /**
-     * Get comprehensive student profile with placement stats
-     */
     async getProfile(usn) {
         const student = await studentRepository.findByUsn(usn);
         if (!student) {
@@ -53,9 +50,6 @@ const studentService = {
         };
     },
 
-    /**
-     * Get student's current placement status and 40% reapplication package threshold
-     */
     async getPlacementStatus(usn) {
         const student = await studentRepository.findByUsn(usn);
         if (!student) {
@@ -117,9 +111,6 @@ const studentService = {
         };
     },
 
-    /**
-     * Get all students list
-     */
     async getAllStudents() {
         return studentRepository.getAll();
     }

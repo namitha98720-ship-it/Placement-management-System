@@ -18,7 +18,6 @@ const supabase = axios.create({
     timeout: 30000
 });
 
-// Global response logging
 supabase.interceptors.response.use(
     (response) => {
         console.log(

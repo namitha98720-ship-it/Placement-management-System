@@ -8,7 +8,7 @@ export const studentApi = {
 
   async getEligibleDrives(usn) {
     const res = await apiClient.get(`/students/${encodeURIComponent(usn)}/eligible-drives`);
-    return res; // direct response { student, total_core_eligible_drives, drives }
+    return res;
   },
 
   async getAllStudents() {

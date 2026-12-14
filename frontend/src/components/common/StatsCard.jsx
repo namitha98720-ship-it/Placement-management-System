@@ -16,7 +16,6 @@ const colorStyles = {
 };
 
 const StatsCard = ({ title, value, change, changeType, icon, color = 'crimson', bgColor }) => {
-  // Handle different types of icon props (string name, React component, or JSX element)
   let IconComponent = BarChart2;
   let isJSX = false;
 

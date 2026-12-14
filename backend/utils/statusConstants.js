@@ -4,7 +4,6 @@ const ROLES = {
     COORDINATOR: "placement_coordinator"
 };
 
-// Frontend role aliases for seamless compatibility
 const FRONTEND_ROLE_MAP = {
     student: ROLES.STUDENT,
     officer: ROLES.OFFICER,

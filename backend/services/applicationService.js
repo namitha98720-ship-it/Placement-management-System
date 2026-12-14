@@ -9,18 +9,7 @@ const driveExpirationService = require("./driveExpirationService");
 const { APPLICATION_STATUS } = require("../utils/statusConstants");
 
 const applicationService = {
-    /**
-     * Submit application for an eligible drive
-     * Enforces:
-     * 1. Student and drive exist
-     * 2. No duplicate applications by same student to same drive
-     * 3. Server-side eligibility check (Branch, Sem, CGPA, Backlogs, SSLC %, PUC %)
-     * 4. 40% Package Reapplication rule for placed students:
-     *    Minimum eligible package = Current placed package * 1.40
-     * 5. Stores submitted resume link (or defaults to student profile resume)
-     */
     async apply(studentUsn, driveId, customResume = null) {
-        // 1. Verify student exists
         const student = await studentRepository.findByUsn(studentUsn);
         if (!student) {
             const err = new Error("Student record not found.");
@@ -28,7 +17,6 @@ const applicationService = {
             throw err;
         }
 
-        // 2. Verify drive exists
         const drive = await driveRepository.findById(driveId);
         if (!drive) {
             const err = new Error("Placement drive not found.");
@@ -36,7 +24,6 @@ const applicationService = {
             throw err;
         }
 
-        // 2b. Prevent applications to closed or expired placement drives
         const isClosed = drive.status === "Closed" || driveExpirationService.isDeadlineReached(drive.application_deadline || drive.deadline);
         if (isClosed) {
             if (drive.status !== "Closed") {
@@ -47,7 +34,6 @@ const applicationService = {
             throw err;
         }
 
-        // 3. Prevent duplicate applications
         const existingApp = await applicationRepository.findByUsnAndDrive(studentUsn, driveId);
         if (existingApp) {
             const err = new Error(`You have already applied for ${drive.name || "this drive"}.`);
@@ -55,7 +41,6 @@ const applicationService = {
             throw err;
         }
 
-        // 4. Server-side eligibility validation
         const isEligible = await eligibilityService.isStudentEligibleForDrive(student, driveId);
         if (!isEligible) {
             const err = new Error("You do not meet the eligibility criteria for this placement drive.");
@@ -63,9 +48,6 @@ const applicationService = {
             throw err;
         }
 
-        // 5. 40% package reapplication rule for placed students:
-        // A student whose students.status = 'Placed' must not be allowed to apply for another company
-        // unless the new company's package is at least 40% higher than the package of the student's current placed company.
         const isStudentPlaced = student.status === "Placed";
         const myApps = await applicationRepository.findByUsn(studentUsn);
         const selectedApps = myApps.filter(a => a.status === APPLICATION_STATUS.SELECTED);
@@ -74,7 +56,6 @@ const applicationService = {
             const allDrives = await driveRepository.getAll();
             const driveMap = new Map(allDrives.map(d => [d.drive_id, d]));
 
-            // Determine the current placed package by joining Selected application with placement_drives
             const selectedPackages = selectedApps
                 .map(a => Number(driveMap.get(a.drive_id)?.sal_lpa || 0))
                 .filter(p => p > 0);
@@ -100,7 +81,6 @@ const applicationService = {
             }
         }
 
-        // 6. Generate app_id
         const allApplications = await applicationRepository.getAll();
         const appNums = allApplications
             .map(a => {
@@ -129,7 +109,6 @@ const applicationService = {
 
         const createdApplication = await applicationRepository.create(applicationPayload);
 
-        // 7. Generate student notification
         try {
             const company = await companyRepository.findById(drive.company_id);
             const allNotifications = await notificationRepository.getAll();
@@ -158,9 +137,6 @@ const applicationService = {
         return createdApplication;
     },
 
-    /**
-     * Get applications for the authenticated student
-     */
     async getMyApplications(studentUsn) {
         const [myApps, drives, companies] = await Promise.all([
             applicationRepository.findByUsn(studentUsn),
@@ -187,12 +163,6 @@ const applicationService = {
         });
     },
 
-    /**
-     * Get all applications with complete joins for Placement Officer:
-     * - Application details: app_id, date, status, elg_status, status_changed_by, status_date
-     * - Student details: usn, student_name, roll_no, branch, semester, cgpa, active_backlog, email, phone, dob, sslc_percentage, puc_percentage, resume
-     * - Drive details: drive_id, drive_name, company_name, role, sal_lpa, is_internship
-     */
     async getAllApplications(filters = {}) {
         const [applications, students, drives, companies] = await Promise.all([
             applicationRepository.getAll(filters),
@@ -221,7 +191,6 @@ const applicationService = {
                 status_changed_by: app.status_changed_by || null,
                 status_date: app.status_date || app.date,
 
-                // Student Details
                 usn: app.usn,
                 student_name: studentName,
                 roll_no: student?.roll_no || "—",
@@ -238,7 +207,6 @@ const applicationService = {
                 application_resume: app.resume || null,
                 student_resume: student?.resume || null,
 
-                // Placement Drive Details
                 drive_id: app.drive_id,
                 drive_name: drive?.name || app.drive_id,
                 company_id: drive?.company_id || "",
@@ -250,9 +218,6 @@ const applicationService = {
         });
     },
 
-    /**
-     * Get a single application by ID with complete joined student, drive, and company details
-     */
     async getApplicationById(appId) {
         const app = await applicationRepository.findById(appId);
         if (!app) {
@@ -279,7 +244,6 @@ const applicationService = {
             status_changed_by: app.status_changed_by || null,
             status_date: app.status_date || app.date,
 
-            // Student Details
             usn: app.usn,
             student_name: studentName,
             roll_no: student?.roll_no || "—",
@@ -296,7 +260,6 @@ const applicationService = {
             application_resume: app.resume || null,
             student_resume: student?.resume || null,
 
-            // Placement Drive Details
             drive_id: app.drive_id,
             drive_name: drive?.name || app.drive_id,
             company_id: drive?.company_id || "",
@@ -307,15 +270,6 @@ const applicationService = {
         };
     },
 
-    /**
-     * Placement Officer updates application status (Selected or Rejected)
-     * When Selected:
-     * 1. Updates application status to 'Selected', status_changed_by, status_date
-     * 2. Automatically updates student's status in students table to 'Placed' (never 'Selected')
-     * 3. Records placement in placement_history with USN, company_id, academic_year, roles
-     * 4. Prevents duplicate placement_history records
-     * 5. Atomicity & rollback protection
-     */
     async updateStatus(appId, newStatus, changedBy = "Placement Officer") {
         const allowedStatuses = [
             APPLICATION_STATUS.APPLIED,
@@ -335,7 +289,6 @@ const applicationService = {
             throw err;
         }
 
-        // Prevent redundant update if status didn't change
         if (app.status === newStatus) {
             return this.getApplicationById(appId);
         }
@@ -361,35 +314,29 @@ const applicationService = {
 
         const company = await companyRepository.findById(drive.company_id);
 
-        // Update application status
         const updated = await applicationRepository.updateStatus(appId, newStatus, changedBy, today);
 
         let createdPlacId = null;
 
-        // Cascade placement history & student status with atomic rollback protection
         try {
             if (newStatus === APPLICATION_STATUS.SELECTED) {
-                // 1. Calculate academic year from student or current calendar year
                 const academicYear = student.academic_year || (() => {
                     const now = new Date();
                     const year = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
                     return `${year}-${year + 1}`;
                 })();
 
-                // Retrieve actual package from placement drive in Supabase (never accept from frontend)
                 const rawPackage = drive?.sal_lpa;
                 const packageLpa = (rawPackage !== undefined && rawPackage !== null && rawPackage !== "" && !isNaN(Number(rawPackage)))
                     ? Number(Number(rawPackage).toFixed(2))
                     : null;
 
-                // 2. Prevent duplicate placement-history records for the same selection
                 const existingHistory = await placementHistoryRepository.findByUsnAndCompany(
                     app.usn,
                     drive.company_id
                 );
 
                 if (existingHistory) {
-                    // Update existing record's role and package_lpa without creating duplicate record
                     await placementHistoryRepository.update(existingHistory.plac_id, {
                         roles: drive.role_for || drive.name || existingHistory.roles,
                         package_lpa: packageLpa
@@ -407,14 +354,11 @@ const applicationService = {
                     createdPlacId = newPlacId;
                 }
 
-                // 3. Automatically update student's status to 'Placed' (never 'Selected')
                 await studentRepository.updateStatus(app.usn, "Placed");
 
             } else if (previousStatus === APPLICATION_STATUS.SELECTED && newStatus !== APPLICATION_STATUS.SELECTED) {
-                // If previously Selected and now changing to Rejected or Applied, remove from placement history
                 await placementHistoryRepository.deleteByUsnAndCompany(app.usn, drive.company_id);
 
-                // Check if student has any other Selected applications
                 const allMyApps = await applicationRepository.findByUsn(app.usn);
                 const hasOtherSelected = allMyApps.some(a => a.app_id !== appId && a.status === APPLICATION_STATUS.SELECTED);
 
@@ -423,7 +367,6 @@ const applicationService = {
                 }
             }
         } catch (cascadeError) {
-            // Rollback application status to previous status and clean up created history if cascade fails
             console.error("Cascade update failed. Rolling back application status:", cascadeError.message);
             if (createdPlacId) {
                 try {
@@ -438,7 +381,6 @@ const applicationService = {
             throw err;
         }
 
-        // Generate student notification
         try {
             const allNotifications = await notificationRepository.getAll();
             const notifNums = allNotifications

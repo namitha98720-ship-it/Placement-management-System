@@ -32,10 +32,8 @@ const Analytics = () => {
   const jobs = contextData?.jobs || contextData?.drives || contextData?.data?.jobs || contextData?.data?.drives || [];
   const companies = contextData?.companies || contextData?.data?.companies || [];
 
-  // Selected applications
   const selectedApps = useMemo(() => applications.filter(a => a.status === 'Selected'), [applications]);
 
-  // Distinct placed student IDs across all sources
   const placedStudentIds = useMemo(() => new Set([
     ...students.filter(student => student.placementStatus === 'Placed' || student.status === 'Placed').map(s => s.id || s.usn),
     ...selectedApps.map(a => a.studentId || a.usn),
@@ -46,7 +44,6 @@ const Analytics = () => {
   const placedStudents = placedStudentIds.size;
   const placementPercentage = totalStudents ? ((placedStudents / totalStudents) * 100).toFixed(1) : 0;
 
-  // Package statistics (from placement_history package_lpa and selected applications)
   const allVerifiedPackages = useMemo(() => {
     const pkgs = [];
     placementHistory.forEach(h => {
@@ -69,7 +66,6 @@ const Analytics = () => {
     ? Math.max(...allVerifiedPackages)
     : 0;
 
-  // 1. Academic Year-wise statistics from placement_history
   const yearStats = useMemo(() => {
     const groups = {};
     placementHistory.forEach(record => {
@@ -100,7 +96,6 @@ const Analytics = () => {
       .sort((a, b) => b.year.localeCompare(a.year));
   }, [placementHistory]);
 
-  // Selected Academic Year State (defaults to first available academic year)
   const [selectedYear, setSelectedYear] = useState('');
 
   useEffect(() => {
@@ -109,14 +104,6 @@ const Analytics = () => {
     }
   }, [yearStats, selectedYear]);
 
-  // 2. Salary-wise Placement Analytics for the Selected Academic Year
-  // Requirement 3:
-  // - Divide placements into 7 ranges: 0-5, 5-10, 10-15, 15-20, 20-25, 25-30, 30+ LPA
-  // - Display actual number of students in each range
-  // - Use placement_history.package_lpa for aggregation
-  // - Exclude NULL package values from salary ranges
-  // - Show how many historical records have missing package info
-  // - Avoid duplicate student counting
   const salaryRangeAnalysis = useMemo(() => {
     if (!selectedYear) {
       return {
@@ -132,7 +119,6 @@ const Analytics = () => {
     const totalRecordsInYear = yearRecords.length;
 
     let missingPackageCount = 0;
-    // Map each student USN in this year to their highest verified package_lpa
     const studentPackageMap = new Map();
     const allStudentsInYear = new Set();
 
@@ -157,7 +143,6 @@ const Analytics = () => {
       }
     });
 
-    // Partition distinct students into the 7 salary ranges
     const rangeCounts = {};
     SALARY_RANGES.forEach(r => { rangeCounts[r.label] = 0; });
 
@@ -184,7 +169,6 @@ const Analytics = () => {
     };
   }, [placementHistory, selectedYear]);
 
-  // Branch-wise Placement Chart
   const branchData = useMemo(() => {
     const branches = {};
     students.forEach(s => {
@@ -202,7 +186,6 @@ const Analytics = () => {
     }));
   }, [students, placedStudentIds]);
 
-  // Package Distribution Pie Chart
   const packageData = useMemo(() => {
     const ranges = { '<4L': 0, '4-6L': 0, '6-10L': 0, '10-20L': 0, '>20L': 0 };
     
@@ -223,7 +206,6 @@ const Analytics = () => {
   
   const COLORS = ['#c51622', '#970e18', '#5a0c11', '#e3545e', '#2a2a2a'];
 
-  // Company-wise offers and top companies
   const companyStats = useMemo(() => {
     const stats = {};
     selectedApps.forEach(app => {
@@ -251,7 +233,6 @@ const Analytics = () => {
 
   const topCompanies = companyStats.slice(0, 5);
 
-  // Monthly Placement Trend
   const monthlyData = useMemo(() => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const data = months.map(m => ({ name: m, Offers: 0 }));
@@ -276,7 +257,6 @@ const Analytics = () => {
         </div>
       </div>
       
-      {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard title="Total Students" value={totalStudents} icon="users" color="blue" />
         <StatsCard title="Placed Students" value={placedStudents} icon="check-circle" color="green" />
@@ -284,7 +264,6 @@ const Analytics = () => {
         <StatsCard title="Average Package" value={formatCurrency(avgPackage)} icon="dollar-sign" color="crimson" />
       </div>
 
-      {/* REQUIREMENT 3: Academic-Year-wise Bar Graph & Salary-wise Range Analytics (Compact & Static) */}
       <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
           <div>
@@ -297,7 +276,6 @@ const Analytics = () => {
             </p>
           </div>
 
-          {/* Academic Year Selector Pills */}
           <div className="flex items-center flex-wrap gap-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mr-1">Active Year:</span>
             {yearStats.map(y => (
@@ -316,9 +294,7 @@ const Analytics = () => {
           </div>
         </div>
 
-        {/* Dual Bar Charts Grid - Compact & Without Animation */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-          {/* Chart 1: Academic-Year-wise Bar Graph */}
           <div className="flex flex-col">
             <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-xs font-bold text-gray-800">
@@ -386,7 +362,6 @@ const Analytics = () => {
             </div>
           </div>
 
-          {/* Chart 2: Selected Year Salary Range Bar Graph */}
           <div className="flex flex-col border-t lg:border-t-0 lg:border-l border-gray-100 lg:pl-4 pt-3 lg:pt-0">
             <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-xs font-bold text-gray-800">
@@ -443,7 +418,6 @@ const Analytics = () => {
               </ResponsiveContainer>
             </div>
 
-            {/* Requirement 3: Informational notice for missing/null package historical records */}
             <div className="mt-2 rounded-md border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] text-amber-900 flex items-start gap-1.5">
               <Info className="text-amber-600 mt-0.5 flex-shrink-0" size={14} />
               <div>
@@ -467,7 +441,6 @@ const Analytics = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Branch-wise Bar Chart */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Branch-wise Placement</h2>
           <div className="h-80 w-full">
@@ -485,7 +458,6 @@ const Analytics = () => {
           </div>
         </div>
 
-        {/* Package Distribution Pie Chart */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Package Distribution (Current Drives)</h2>
           <div className="h-80 w-full">
@@ -513,7 +485,6 @@ const Analytics = () => {
         </div>
       </div>
 
-      {/* Detailed Academic Year Statistics Table */}
       <section className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="border-b border-gray-100 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -573,7 +544,6 @@ const Analytics = () => {
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Monthly Trend */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 lg:col-span-2">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Monthly Offer Trend</h2>
           <div className="h-64 w-full">
@@ -589,7 +559,6 @@ const Analytics = () => {
           </div>
         </div>
 
-        {/* Top companies */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Top Companies by Offers</h2>
           <div className="space-y-4">
@@ -617,7 +586,6 @@ const Analytics = () => {
         </div>
       </div>
 
-      {/* Company Wise Full Table */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h2 className="text-lg font-semibold text-gray-800 mb-4">Company-wise Offers</h2>
         <div className="overflow-x-auto">

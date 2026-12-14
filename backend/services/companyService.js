@@ -18,10 +18,6 @@ const companyService = {
         return company;
     },
 
-    /**
-     * Create a company and create separate placement drives for each offered role,
-     * linking corresponding eligibility criteria to each drive.
-     */
     async createCompany(data) {
         const existingCompanies = await companyRepository.getAll();
 
@@ -47,7 +43,6 @@ const companyService = {
 
         const createdCompany = await companyRepository.create(companyPayload);
 
-        // Parse individual roles from roles_offered
         const rawRoles = Array.isArray(data.roles_offered)
             ? data.roles_offered
             : String(data.roles_offered || "")
@@ -57,7 +52,6 @@ const companyService = {
 
         const rolesToCreate = rawRoles.length > 0 ? rawRoles : [companyPayload.name + " Graduate Role"];
 
-        // Prepare IDs for drives and criteria
         const existingDrives = await driveRepository.getAll();
         const drvNums = existingDrives
             .map(d => {
@@ -131,7 +125,6 @@ const companyService = {
     async deleteCompany(companyId) {
         await this.getCompanyById(companyId);
 
-        // Strict safety check: verify no placement drives reference this company
         const drives = await driveRepository.findByCompanyId(companyId);
         if (drives && drives.length > 0) {
             const err = new Error(
@@ -141,7 +134,6 @@ const companyService = {
             throw err;
         }
 
-        // Verify no placement history records reference this company
         const history = await placementHistoryRepository.getAll();
         const referencedInHistory = history.filter(h => h.company_id === companyId);
         if (referencedInHistory.length > 0) {

@@ -1,10 +1,6 @@
 const { errorResponse } = require("../utils/apiResponse");
 const { FRONTEND_ROLE_MAP } = require("../utils/statusConstants");
 
-/**
- * Middleware to restrict access based on user role
- * @param  {...string} allowedRoles Allowed role names (e.g. 'student', 'placement_officer', 'placement_coordinator')
- */
 function authorizeRole(...allowedRoles) {
     const normalizedAllowed = allowedRoles.map(r => FRONTEND_ROLE_MAP[r] || r);
 

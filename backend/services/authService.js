@@ -6,9 +6,6 @@ const studentRepository = require("../repositories/studentRepository");
 const { FRONTEND_ROLE_MAP } = require("../utils/statusConstants");
 
 const authService = {
-    /**
-     * Authenticate user via Supabase Auth & user_roles
-     */
     async login(email, password, requestedRole) {
         if (!email || !password) {
             const err = new Error("Email and password are required.");
@@ -18,7 +15,6 @@ const authService = {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // 1. Verify credentials with Supabase Auth
         let authIdentity = null;
         try {
             const authResponse = await axios.post(
@@ -37,7 +33,6 @@ const authService = {
             );
             authIdentity = authResponse.data?.user;
         } catch (authErr) {
-            // Check if user exists in user_roles
             const userRole = await userRepository.findByEmail(normalizedEmail);
             if (!userRole) {
                 const err = new Error("Invalid email or password.");
@@ -51,7 +46,6 @@ const authService = {
                 throw err;
             }
 
-            // Check if user is already provisioned in auth.users
             try {
                 const adminCheck = await axios.get(
                     `${env.SUPABASE_URL}/auth/v1/admin/users`,
@@ -67,7 +61,6 @@ const authService = {
                 );
 
                 if (!existingAuthUser) {
-                    // Provision user in Supabase Auth with their matching user_id
                     const createRes = await axios.post(
                         `${env.SUPABASE_URL}/auth/v1/admin/users`,
                         {
@@ -98,7 +91,6 @@ const authService = {
             }
         }
 
-        // 2. Lookup role from user_roles
         const userRole = await userRepository.findByEmail(normalizedEmail);
 
         if (!userRole) {
@@ -107,14 +99,12 @@ const authService = {
             throw err;
         }
 
-        // 3. Check if account is active
         if (!userRole.is_active) {
             const err = new Error("Account has been deactivated. Please contact the placement cell.");
             err.statusCode = 403;
             throw err;
         }
 
-        // 4. Role authorization check if requested
         if (requestedRole) {
             const expectedRole = FRONTEND_ROLE_MAP[requestedRole] || requestedRole;
             if (userRole.role !== expectedRole) {
@@ -124,7 +114,6 @@ const authService = {
             }
         }
 
-        // 5. Gather profile info (student name if student)
         let profileName = "";
         if (userRole.role === "student" && userRole.usn) {
             const student = await studentRepository.findByUsn(userRole.usn);
@@ -137,7 +126,6 @@ const authService = {
             profileName = "Placement Coordinator";
         }
 
-        // 6. Sign Application JWT
         const tokenPayload = {
             sub: authIdentity?.id || userRole.user_id,
             email: userRole.email,
@@ -159,9 +147,6 @@ const authService = {
         };
     },
 
-    /**
-     * Get authenticated user profile from verified token
-     */
     async getMe(userClaims) {
         const userRole = await userRepository.findByEmail(userClaims.email);
 

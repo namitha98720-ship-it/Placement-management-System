@@ -204,7 +204,6 @@ export const DataProvider = ({ children }) => {
     try {
       setLoadError('');
 
-      // Fetch common data (companies and placement drives)
       const [rawCompanies, rawDrives] = await Promise.all([
         companyApi.getCompanies().catch(() => []),
         driveApi.getDrives().catch(() => [])
@@ -220,7 +219,6 @@ export const DataProvider = ({ children }) => {
 
       if (isAuthenticated && currentUser) {
         if (currentUser.role === 'student') {
-          // Student role data
           const [myProfile, myApps, myNotifs] = await Promise.all([
             studentApi.getProfile().catch(() => null),
             applicationApi.getMyApplications().catch(() => []),
@@ -234,7 +232,6 @@ export const DataProvider = ({ children }) => {
           notifications = (myNotifs || []).map(mapNotification);
 
         } else if (currentUser.role === 'officer') {
-          // Officer role data
           const [allStudents, allApps, allPlacements] = await Promise.all([
             studentApi.getAllStudents().catch(() => []),
             applicationApi.getAllApplications().catch(() => []),
@@ -246,7 +243,6 @@ export const DataProvider = ({ children }) => {
           placementHistory = (allPlacements || []).map(mapPlacement);
 
         } else if (currentUser.role === 'coordinator') {
-          // Coordinator role data
           const [allStudents, allApps, allPlacements] = await Promise.all([
             studentApi.getAllStudents().catch(() => []),
             applicationApi.getAllApplications().catch(() => []),
@@ -284,7 +280,6 @@ export const DataProvider = ({ children }) => {
     refreshData();
   }, [refreshData]);
 
-  // Mutation functions backed by real API calls
   const addCompany = async item => {
     try {
       const created = await companyApi.createCompany({
@@ -460,13 +455,11 @@ export const DataProvider = ({ children }) => {
     refreshData,
     loading,
 
-    // students
     students: data.students,
     getStudents: () => data.students,
     getStudentById: id => data.students.find(s => s.id === id || s.usn === id),
     updateStudent: () => {},
 
-    // companies
     companies: data.companies,
     getCompanies: () => data.companies,
     getCompanyById: id => data.companies.find(c => c.id === id),
@@ -474,7 +467,6 @@ export const DataProvider = ({ children }) => {
     updateCompany,
     deleteCompany,
 
-    // jobs / drives
     jobs: data.jobs,
     getJobs: () => data.jobs,
     getJobById: id => data.jobs.find(j => j.id === id),
@@ -489,7 +481,6 @@ export const DataProvider = ({ children }) => {
     updateDrive: updateJob,
     deleteDrive: deleteJob,
 
-    // applications
     applications: data.applications,
     getApplications: () => data.applications,
     getApplicationById: id => data.applications.find(a => a.id === id),
@@ -498,7 +489,6 @@ export const DataProvider = ({ children }) => {
     addApplication,
     updateApplication,
 
-    // notifications & history
     notifications: data.notifications,
     placementHistory: data.placementHistory,
     eligibilityCriteria: data.eligibilityCriteria,

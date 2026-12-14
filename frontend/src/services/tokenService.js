@@ -38,7 +38,6 @@ export const tokenService = {
     localStorage.removeItem(USER_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
-    // Also clear old mock keys
     Object.keys(localStorage).forEach(key => {
       if (key.startsWith('pms_') && key !== 'pms_remembered_email' && key !== 'pms_theme') {
         localStorage.removeItem(key);

@@ -5,11 +5,9 @@ const authenticateToken = require("../middleware/authenticateToken");
 const authorizeRole = require("../middleware/authorizeRole");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Authenticated student views own profile & placement status
 router.get("/me/placement-status", authenticateToken, authorizeRole("student"), asyncHandler(studentController.getPlacementStatus));
 router.get("/me", authenticateToken, authorizeRole("student"), asyncHandler(studentController.getMyProfile));
 
-// Officers and coordinators can check a student's placement status
 router.get(
     "/:usn/placement-status",
     authenticateToken,
@@ -17,7 +15,6 @@ router.get(
     asyncHandler(studentController.getPlacementStatus)
 );
 
-// Officers and coordinators can view all students
 router.get(
     "/",
     authenticateToken,
@@ -25,7 +22,6 @@ router.get(
     asyncHandler(studentController.getAllStudents)
 );
 
-// Get student details by USN
 router.get(
     "/:usn",
     authenticateToken,

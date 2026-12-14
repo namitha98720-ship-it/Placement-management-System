@@ -5,7 +5,6 @@ const authenticateToken = require("../middleware/authenticateToken");
 const authorizeRole = require("../middleware/authorizeRole");
 const asyncHandler = require("../utils/asyncHandler");
 
-// Student endpoints
 router.get(
     "/my",
     authenticateToken,
@@ -26,7 +25,6 @@ router.patch(
     asyncHandler(notificationController.markAllRead)
 );
 
-// Officer notice broadcasting
 router.post(
     "/broadcast",
     authenticateToken,

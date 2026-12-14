@@ -16,7 +16,6 @@ const notificationService = {
             throw err;
         }
 
-        // Verify notification belongs to this student
         if (studentUsn && notif.usn !== studentUsn) {
             const err = new Error("Unauthorized access to notification.");
             err.statusCode = 403;
@@ -30,9 +29,6 @@ const notificationService = {
         return notificationRepository.markAllReadForUsn(studentUsn);
     },
 
-    /**
-     * Officer broadcasts notices to target student audience
-     */
     async broadcastNotice(noticeData) {
         const { title, message, audience, driveId } = noticeData;
 
@@ -51,7 +47,6 @@ const notificationService = {
             );
             targetUsns = checks.filter(Boolean);
         } else {
-            // All students
             const allStudents = await studentRepository.getAll();
             targetUsns = allStudents.map(s => s.usn);
         }

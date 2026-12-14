@@ -104,7 +104,6 @@ const placementHistoryRepository = {
             }
             return mergePackageLpa(created);
         } catch (err) {
-            // If package_lpa column is not yet in Supabase schema cache, retry without package_lpa and store in cache
             if (err.response?.data?.code === "PGRST204" && err.response?.data?.message?.includes("package_lpa")) {
                 console.warn("[PlacementHistory] package_lpa column not in Supabase schema cache. Saving base record and caching package_lpa.");
                 delete payload.package_lpa;

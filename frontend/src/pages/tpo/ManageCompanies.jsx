@@ -41,7 +41,6 @@ export default function ManageCompanies() {
       closeModal();
       window.setTimeout(() => setMessage(''), 4500);
     } catch {
-      // error displayed by context alert
     }
   };
   const remove = async company => {
@@ -49,7 +48,6 @@ export default function ManageCompanies() {
       try {
         await deleteCompany(company.id);
       } catch {
-        // error displayed by context alert
       }
     }
   };

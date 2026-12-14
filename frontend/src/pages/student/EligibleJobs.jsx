@@ -36,8 +36,6 @@ export default function EligibleJobs({ embedded = false }) {
   const isPlacedStudent = student.placementStatus === 'Placed' || student.status === 'Placed' || selectedApplications.length > 0;
   const minimumPackageAfterSelection = isPlacedStudent && selectedPackages.length ? Math.max(...selectedPackages) * 1.40 : 0;
 
-  // 1. Filter drives where logged-in student satisfies core criteria + SSLC & PUC percentages
-  // Once registration deadline is crossed, the placement drive should not be displayed
   const academicMatches = useMemo(() => {
     return jobs.filter(job => {
       if (job.deadline && isDeadlinePassed(job.deadline)) return false;
@@ -48,7 +46,6 @@ export default function EligibleJobs({ embedded = false }) {
 
   const branches = [...new Set(academicMatches.flatMap(job => job.branches || job.eligibleBranches || []))].sort();
 
-  // 2. Apply search and package/CGPA filters
   const filteredDrives = useMemo(() => {
     return academicMatches.filter(job => {
       const companyName = job.companyName || job.company || '';
@@ -64,7 +61,6 @@ export default function EligibleJobs({ embedded = false }) {
     });
   }, [academicMatches, search, branch, minimumPackage, maximumCgpa, student.cgpa]);
 
-  // 3. Group strictly by companies having at least one eligible drive
   const eligibleDrivesByCompany = useMemo(() => {
     const map = {};
     for (const job of filteredDrives) {
@@ -306,7 +302,6 @@ export default function EligibleJobs({ embedded = false }) {
                   {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
 
-                {/* Show ONLY eligible drives on company click */}
                 {isExpanded && (
                   <div className="mt-4 space-y-3 border-t border-gray-100 pt-3" onClick={e => e.stopPropagation()}>
                     {company.eligibleDrives.map(job => {

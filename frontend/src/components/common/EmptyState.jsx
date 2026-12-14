@@ -2,10 +2,8 @@ import React from 'react';
 import { FolderOpen } from 'lucide-react';
 
 const EmptyState = ({ icon = 'FolderOpen', title = 'No Data Available', description, message, actionLabel, onAction }) => {
-  // Support both 'description' and 'message' props
   const displayText = description || message || 'There is currently nothing to show here.';
 
-  // Render icon — support string name, component reference, or JSX element
   const renderIcon = () => {
     if (typeof icon === 'string') {
       const IconComp = FolderOpen;

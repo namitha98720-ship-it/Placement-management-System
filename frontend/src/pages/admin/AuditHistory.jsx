@@ -67,7 +67,6 @@ const AuditHistory = () => {
       });
     });
 
-    // Add some random system logs
     logs.push({
       id: 'sys-1',
       date: new Date().toISOString(),

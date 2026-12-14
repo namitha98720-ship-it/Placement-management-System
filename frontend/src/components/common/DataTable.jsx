@@ -9,7 +9,6 @@ const DataTable = ({ columns, data, onRowClick, searchable = false, searchKeys =
   const [searchTerm, setSearchTerm] = useState('');
   const itemsPerPage = 10;
 
-  // Normalize columns: support both { key, label, render(row) } and { header, accessor, render(val, row) }
   const normalizedColumns = useMemo(() => {
     return columns.map(col => {
       const colKey = col.key || (typeof col.accessor === 'string' ? col.accessor : null);
@@ -18,16 +17,12 @@ const DataTable = ({ columns, data, onRowClick, searchable = false, searchKeys =
 
       let renderFn;
       if (col.render && col.key) {
-        // Original format: render(row)
         renderFn = (row) => col.render(row);
       } else if (col.render && typeof col.accessor === 'string') {
-        // TPO format: render(value, row)
         renderFn = (row) => col.render(row[col.accessor], row);
       } else if (col.render && typeof col.accessor === 'function') {
-        // Recruiter format: accessor is a function
         renderFn = (row) => col.render(col.accessor(row), row);
       } else if (typeof col.accessor === 'function') {
-        // accessor is a render function
         renderFn = (row) => col.accessor(row);
       } else if (col.key) {
         renderFn = (row) => row[col.key];
